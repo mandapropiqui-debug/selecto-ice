@@ -110,7 +110,7 @@ background:linear-gradient(110deg,#2b2220,#4b362c,#2b2220) padding-box,conic-gra
 .dk .chip,.s-quiz .chip,.s-pote .chip,.s-onde .chip,.s-contato .chip{background:rgba(251,243,228,.1);border-color:rgba(251,243,228,.5)}
 .dk .chip.on,.s-quiz .chip.on,.s-pote .chip.on,.s-onde .chip.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
 /* menu */
-.menu{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:calc(min(var(--col),100vw) - 24px);z-index:60;display:grid;grid-template-columns:repeat(8,1fr);padding:4px 4px 7px;border-radius:var(--r);background:rgba(251,243,228,.7);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s}
+.menu{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:calc(min(var(--col),100vw) - 24px);z-index:60;display:grid;grid-template-columns:repeat(6,1fr);padding:5px 5px 8px;border-radius:var(--r);background:rgba(251,243,228,.7);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s}
 .menu.show{opacity:1;pointer-events:auto}
 .menu button{min-height:48px;display:grid;place-items:center;gap:0;font-size:10px;font-weight:700;color:var(--ink);border-radius:14px;padding:3px 0;transition:background .3s,color .3s;line-height:1.1}
 .menu button svg{width:20px;height:20px;transition:transform .3s}
@@ -417,3 +417,58 @@ transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transfor
 .pfoot{padding:10px 18px 16px;border-top:2px solid rgba(43,34,32,.12)}
 .pfoot .toast{color:var(--ink);margin:8px 0 0}
 body.lock .cartb{opacity:0;pointer-events:none}
+
+/* ===== QA 03/12: menu, logo que se desenha, divisas, movimentos ===== */
+.menu button{position:relative;z-index:1;min-height:50px;font-size:11px;gap:2px;background:none!important}
+.menu button svg{width:22px;height:22px}
+.menu .pill{position:absolute;z-index:0;left:0;top:5px;height:50px;width:0;border-radius:14px;background:var(--ink);transition:transform .5s cubic-bezier(.34,1.3,.64,1),width .4s}
+.skip{left:50%;right:auto;transform:translateX(-50%);background:transparent;color:var(--ink);border:2.5px solid var(--ink);font-size:19px;font-weight:800;min-height:48px;white-space:nowrap}
+.skip:active{transform:translateX(-50%) scale(.96)}
+.s-hero{padding-top:128px}
+.sealhero{aspect-ratio:2840/1304;animation:none}
+.sealhero svg{overflow:visible}
+.sealhero .tr{fill:none;stroke:var(--ink);stroke-width:14;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.sealhero .fo{fill:#2b2220;opacity:0}.sealhero .fi{fill:#fffaf0;opacity:0}
+.sealhero.draw .tr{animation:trace 1.15s cubic-bezier(.5,0,.2,1) forwards,traceOut .35s 1.45s forwards}
+.sealhero.draw .fo{animation:fillIn .45s .95s ease-out forwards}
+.sealhero.draw .fi{animation:fillIn .4s 1.15s ease-out forwards}
+.sealhero.draw{animation:sealFloat 5s 1.8s ease-in-out infinite}
+@keyframes trace{to{stroke-dashoffset:0}}
+@keyframes traceOut{to{opacity:0}}
+@keyframes fillIn{to{opacity:1}}
+/* divisa arredondada: a seção seguinte sobe por cima da anterior */
+main .sec+.sec{border-radius:32px 32px 0 0;margin-top:-32px}
+main .sec{padding-bottom:104px}
+main .sec:last-child{padding-bottom:72px}
+/* marca-texto que varre */
+.hl{background:linear-gradient(var(--mel),var(--mel)) no-repeat 0 50%/0% 100%;transition:background-size .9s cubic-bezier(.7,0,.2,1) .35s,color .3s .6s;border-radius:6px;padding:1px 5px;margin:0 -5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.in .hl,.in.hl{background-size:100% 100%;color:var(--ink)}
+/* palavra gigante que corre com a rolagem */
+.giant{margin:34px -20px 0;overflow:hidden;white-space:nowrap;line-height:1}
+.giant span{display:inline-block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:92px;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(251,243,228,.75);will-change:transform}
+/* manifesto que acende palavra a palavra com a rolagem */
+.manif{font-family:'Bricolage Grotesque',sans-serif;font-weight:300;font-size:30px;line-height:1.12;letter-spacing:-.02em;margin:22px 0 0}
+.manif .mw{opacity:.28;transition:opacity .25s}
+.manif .mw.lit{opacity:1}
+/* cartões entram virando */
+.pcard{animation:flipIn .7s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--k)*55ms);transform-origin:50% 100%}
+@keyframes flipIn{from{opacity:0;transform:perspective(700px) rotateX(-55deg) translateY(40px) scale(.92)}}
+/* leque de fotos ligado à rolagem */
+.pillar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:6px 6px 22px;--f:0}
+.pillar img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:var(--r);border:3px solid var(--cream);will-change:transform}
+.pillar img:nth-child(1){transform:translateX(calc(60% - var(--f)*56%)) rotate(calc(var(--f)*-9deg))}
+.pillar img:nth-child(2){transform:translateY(calc(var(--f)*-10px)) scale(calc(.9 + var(--f)*.16));z-index:2}
+.pillar img:nth-child(3){transform:translateX(calc(-60% + var(--f)*56%)) rotate(calc(var(--f)*9deg))}
+/* faixa de fotos também anda com a rolagem */
+.band .row{translate:var(--bx,0) 0}
+.band .row.rev{translate:calc(var(--bx,0px)*-1) 0}
+@media (prefers-reduced-motion:reduce){.sealhero .tr{display:none}.sealhero .fo,.sealhero .fi{opacity:1}.manif .mw{opacity:1}.pillar{--f:1!important}.hl{background-size:100% 100%;color:var(--ink)}}
+.pgrid .pcard:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:132px 1fr;grid-template-rows:1fr auto}
+.pgrid .pcard:last-child:nth-child(odd) .pimg{grid-row:1/3;aspect-ratio:auto;height:100%;min-height:132px}
+.pgrid .pcard:last-child:nth-child(odd) .pinfo{padding-top:16px}
+
+.prof{gap:0;margin-bottom:16px}
+.prof h1{margin-top:2px;line-height:.9;font-size:clamp(40px,12.6vw,54px)}
+.prof h1 .t,.prof h1 b{line-height:.9}
+.prof p{margin:8px 0 0}
+.scoops{margin-top:8px}

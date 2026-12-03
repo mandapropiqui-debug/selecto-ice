@@ -208,7 +208,7 @@ function openSite(t,fast){
   setTone(t);document.body.classList.remove('lock');scrollTo(0,0);
   cort.classList.add('out');setTimeout(()=>cort.remove(),800);
   $('#menu').classList.add('show');
-  initReveal();track('abertura_concluida',{tom:t,direto:!!fast});
+  initReveal();movePill();setTimeout(()=>{const s=$('#sealdraw');if(s)s.classList.add('draw')},fast?150:350);track('abertura_concluida',{tom:t,direto:!!fast});
 }
 
 /* ===== ENTRADAS (5 tipos) e títulos palavra a palavra ===== */
@@ -225,7 +225,9 @@ function initReveal(){
 
 /* ===== MENU: acende por seção + progresso ===== */
 const secs=$$('main .sec'),mbtn=$$('#menu button');
-const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=e.target.id;mbtn.forEach(b=>b.classList.toggle('on',b.dataset.go===cur))}}),{rootMargin:'-45% 0px -50% 0px'});
+function movePill(){const b=mbtn.find(x=>x.dataset.go===cur),p=$('#mpill');if(!b||!p)return;p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)'}
+addEventListener('resize',movePill);
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=e.target.id;mbtn.forEach(b=>b.classList.toggle('on',b.dataset.go===cur));movePill()}}),{rootMargin:'-45% 0px -50% 0px'});
 let cur='s-inicio';secs.forEach(s=>spy.observe(s));
 const mbar=$('#mbar');let tick=false;
 function onScroll(){if(tick)return;tick=true;requestAnimationFrame(()=>{
@@ -394,19 +396,22 @@ function storeVisible(unit){const U=UNITS.find(u=>u.id===unit);return CATALOG.fi
   const io=new IntersectionObserver(es=>{if(es[0].isIntersecting&&opened){io.disconnect();setTimeout(()=>open($('.qa',chat)),500)}},{threshold:.5});io.observe(chat);
 })();
 
-/* ===== RASTRO DE GRANULADO NO TOQUE ===== */
-(function(){
-  if(REDUCED)return;
-  const cv=$('#trail'),cx=cv.getContext('2d'),P=[];let run=false;
-  function fit(){cv.width=innerWidth;cv.height=innerHeight}fit();addEventListener('resize',fit);
-  function add(x,y){P.push({x,y,vx:(Math.random()-.5)*2,vy:Math.random()*1.5+.5,l:1,c:COLS[(Math.random()*5)|0],r:Math.random()*3+2});if(!run){run=true;requestAnimationFrame(loop)}}
-  function loop(){cx.clearRect(0,0,cv.width,cv.height);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l-=.022;if(p.l<=0){P.splice(i,1);continue}cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
-    if(P.length)requestAnimationFrame(loop);else run=false}
-  let lx=0,ly=0;
-  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!(e.buttons))return;if(Math.hypot(e.clientX-lx,e.clientY-ly)>14){lx=e.clientX;ly=e.clientY;add(lx,ly)}},{passive:true});
-  addEventListener('pointerdown',e=>{for(let i=0;i<8;i++)add(e.clientX,e.clientY)},{passive:true});
-})();
-
 /* ===== TESTE / DEBUG ===== */
 window.SEL={LINES,UNITS,CATALOG,buildStoreMsg,B2B,LINKS,b2bRoute,b2bMsg,openSite,FAQS,SPEECH};
 if(/[?&]skip=1/.test(location.search))openSite('dl',true);
+
+/* ===== MOVIMENTOS LIGADOS À ROLAGEM (palavra gigante, manifesto, leque, faixa) ===== */
+(function(){
+  const g=$('#giant'),m=$('#manif'),pl=$('#pillar'),band=$('.band');
+  if(m){m.innerHTML=m.textContent.trim().split(/\s+/).map(w=>'<span class="mw">'+w+'</span>').join(' ')}
+  const mws=m?$$('.mw',m):[];
+  if(REDUCED)return;
+  let t=false;
+  function run(){t=false;const vh=innerHeight;
+    if(g){const r=g.parentNode.getBoundingClientRect();if(r.top<vh&&r.bottom>0){const p=(vh-r.top)/(vh+r.height);g.style.transform='translateX('+(-p*g.offsetWidth*.5)+'px)'}}
+    if(m){const r=m.getBoundingClientRect();if(r.top<vh&&r.bottom>0){const p=clamp((vh*.88-r.top)/(vh*.42),0,1),n=Math.round(p*mws.length);mws.forEach((w,i)=>w.classList.toggle('lit',i<n))}}
+    if(pl){const r=pl.getBoundingClientRect();if(r.top<vh&&r.bottom>0)pl.style.setProperty('--f',clamp((vh*.92-r.top)/(vh*.4),0,1).toFixed(3))}
+    if(band){const r=band.getBoundingClientRect();if(r.top<vh&&r.bottom>0)band.style.setProperty('--bx',(-(vh-r.top)*.18).toFixed(1)+'px')}
+  }
+  addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(run)}},{passive:true});run();
+})();
